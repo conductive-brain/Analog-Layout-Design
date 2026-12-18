@@ -1,0 +1,45 @@
+\documentclass[11pt,a4paper]{report}
+\input{preamble}
+
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{40mm}
+  {\LARGE\bfseries CMOS Operational Amplifier with\\[2mm] Two Output-Stage Options\par}
+  \vspace{8mm}
+  {\Large Layout and Post-Layout Verification in TSMC 65\,nm\par}
+  \vspace{20mm}
+  {\large Source follower versus Miller-compensated common source\par}
+  \vspace{6mm}
+  {\normalsize Part 2 of 2. Part 1 covers the design and schematic verification.\par}
+  \vfill
+  {\normalsize Draft, December 2026\par}
+\end{titlepage}
+
+\chapter*{Summary}
+\addcontentsline{toc}{chapter}{Summary}
+
+This part documents the layouts of the two op-amps designed in Part~1, in a TSMC \SI{65}{\nano\meter} process with \SI{2.5}{\volt} devices, and compares post-layout simulation with the schematic. Each op-amp has two chapters: the layout with its physical verification, then the post-layout simulation on the Part~1 test benches. These are the author's first analog layouts, so they contain mistakes; comments and suggestions on how to improve them are welcome.
+
+The layout of op-amp A uses unit cells with shared diffusion, a two-row common-centroid input pair with dummies, a single-row mirror, separate guard rings for each block, and a \SI{20}{\pico\farad} MIM capacitor at the high-impedance node. Op-amp B reuses the unit cells in a one-row interdigitated input pair and places its \SI{2.745}{\pico\farad} Miller capacitor as a MIM over part of the cell. Both layouts match their schematics in Calibre layout-versus-schematic comparison, and Calibre design-rule checking reports only density results. A full R + C + CC extraction gives the wiring parasitics of every net.
+
+On the Part~1 test benches, the open-loop gain, poles and phase margin of both op-amps stay within \SI{2}{\percent} of the schematic values without load. Three layout effects explain most of the larger changes. The layout-dependent parameters of the extracted devices raise the gate-source voltage of the input pair by 15 to \SI{16}{\milli\volt}. In op-amp A, 12 to \SI{18}{\ohm} of output wiring adds half again to the \SI{36}{\ohm} output resistance of the follower. It lowers the loaded gain by \SI{1.52}{\deci\bel} and the largest sourced current by \SI{20}{\percent}, and it raises the closed-loop output impedance at \SI{1}{\kilo\hertz} by \SI{67}{\percent}. Together with the higher gate-source voltage of the follower, it also raises the offset from \SI{54}{\micro\volt} to \SI{789}{\micro\volt}. In both op-amps, about \SI{1}{\ohm} of supply wiring shared by the output device and the mirror makes the mirror node follow the output current. Op-amp B changes less: its phase margin falls by \SI{0.91}{\degree} and its largest sourced current by \SI{5.8}{\percent}. Some changes have no cause yet, among them most of the CMRR loss of op-amp A, the slew-rate loss of both op-amps and the higher low end of the follower range.
+
+\tableofcontents
+
+\input{chapters/01_introduction}
+\input{chapters/02_opamp_a_layout}
+\input{chapters/03_opamp_a_postlayout}
+\input{chapters/04_opamp_b_layout}
+\input{chapters/05_opamp_b_postlayout}
+\input{chapters/06_conclusions}
+
+\appendix
+\input{chapters/A_testbenches}
+\input{chapters/B_settings}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

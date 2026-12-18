@@ -1,0 +1,115 @@
+\chapter{Op-amp B: layout and physical verification}\label{ch:layb}
+
+\section{Circuit}
+
+\Cref{fig:schB} shows op-amp B as Part~1 designed it. It keeps the input stage and the bias mirror of op-amp A. Node 4 drives the gate of the PMOS common-source device M5, which M8 loads, and the Miller network $\Rz$, $\Cc$ connects node 4 to the output. Op-amp B swaps the inputs of the pair, so that the inverting second stage still gives a non-inverting path from $V_{in.p}$ to the output.
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/schematic_B}
+  \caption{Op-amp B at transistor level, drawn from the Cadence schematic (Part~1). The Miller network, $\Rz = \SI{157.3}{\ohm}$ in series with $\Cc = \SI{2.745}{\pico\farad}$, connects node 4 to the output. $I_B$ comes from an ideal source in the test benches, and the load $\CL$ is not shown. Bulk connections as in \cref{fig:schA}. The dummy devices of the layout are not drawn.}
+  \label{fig:schB}
+\end{figure}
+
+\section{Floorplan}
+
+\Cref{fig:layB} shows the layout and \cref{fig:floorB} its floorplan. Op-amp B keeps the three-row arrangement of op-amp A and reuses its unit cells for the input pair and the bias mirror. The PMOS devices form the top row: the output device M5 on the left and the mirror M3, M4 on the right. The input pair fills the middle row, with the nulling resistor $\Rz$ to its right. The bias mirror forms the bottom row. The compensation capacitor $\Cc$, a \SI{2.745}{\pico\farad} MIM capacitor, covers the right part of the cell.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{B_layout}\caption{With $\Cc$}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{B_layout_noC0}\caption{Without $\Cc$}\end{subfigure}
+  \caption{Op-amp B layout (Virtuoso). (a) The MIM capacitor $\Cc$ over the right part of the cell. (b) The devices under it. Top: M5 (left) and M3, M4 (right). Middle: M1, M2 input pair, with $\Rz$ to its right. Bottom: bias mirror M6, M7, M8.}
+  \label{fig:layB}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/floorplan_B}
+  \caption{Floorplan of op-amp B, drawn from the layout and not to scale. Numbers give the device of each unit, and D marks dummies. M5 is drawn as one block between its two dummies. Dashed orange: approximate outline of $\Cc$. Coarse dashes: cell edge.}
+  \label{fig:floorB}
+\end{figure}
+
+\section{Input pair}
+
+M1 and M2 each consist of four of the two-finger units of op-amp A. They sit in one row of ten, D 1 2 1 2 1 2 1 2 D, with a dummy at each end. The alternation spreads both devices along the row, but the centroid of M1 lies one unit to the left of that of M2 (average positions 5 and 6 of 10, counting the left dummy as 1). A linear gradient along the row therefore leaves a residual difference between the two devices. The order D 1 2 2 1 2 1 1 2 D would place both centroids at the row centre, the condition that cancels a linear gradient \cite[p.~13, 21]{hastings_matching}. Op-amp A meets that condition with its two-row pair (\cref{ch:laya}).
+
+\section{Mirror and output device}
+
+M3 and M4 each consist of two units of two fingers. They share one block in the top row, interdigitated with a dummy at each end: D M3 M4 M3 M4 D. As in the input row, the alternation leaves the centroid of M3 one unit to the left of that of M4 (average positions 3 and 4 of 6, counting the left dummy as 1). The order D M3 M4 M4 M3 D would place both centroids at the centre of the block, the condition that cancels a linear gradient \cite[p.~13, 21]{hastings_matching}.
+
+M5 forms one block of ten two-finger units to the left of the mirror, with a dummy at each end, so its end fingers see the same surroundings as the inner ones \cite[p.~20]{maloberti_layout}. M5 is not matched to any other device, so its arrangement does not affect matching.
+
+\section{Compensation network}
+
+$\Rz$ is a polysilicon resistor of \SI{157.3}{\ohm} in the middle row, to the right of the input pair. It sits in series with $\Cc$ between node 4 and Vout, and placing it next to $\Cc$ keeps that branch short. The node between them carries \SI{23.37}{\femto\farad} of wiring (\cref{tab:pexB}), which puts its pole far above the unity-gain frequency: $\tau = \SI{157.3}{\ohm} \times \SI{23.37}{\femto\farad} = \SI{3.68}{\pico\second}$ (hand calculation).
+
+The resistor sits away from the input pair to keep its heat from the input devices. $\Cc$ blocks DC, so $\Rz$ dissipates nothing at the operating point. During a slew it carries the charging current of $\Cc$, $\SI{2.745}{\pico\farad} \times \SI{67}{\volt\per\micro\second} = \SI{184}{\micro\ampere}$, which gives $(\SI{184}{\micro\ampere})^2 \times \SI{157.3}{\ohm} = \SI{5.3}{\micro\watt}$ (hand calculation, slew rate from \cref{ch:plb}). The heat sources of the cell are M5 and M8, about \SI{1.26}{\milli\watt} each at the operating point ($\SI{1.25}{\volt} \times \SI{1.009}{\milli\ampere}$, hand calculation).
+
+$\Cc$ also covers matched devices. Its outline covers all of the mirror M3, M4, about \SI{20}{\percent} to \SI{30}{\percent} of M5, about half of the input-pair row and about \SI{60}{\percent} of the bias row (estimates from the layout). Metal over part of a matched group can shift the covered devices against the uncovered ones through mechanical stress. In a \SI{0.35}{\micro\meter} process, metal~2 over one transistor of a pair shifted the median current mismatch by \SI{-5.7}{\percent}, while metal~1 over both transistors measured the same as no metal \cite[Sec.~4.3]{tuinhout_thesis}. Tuinhout's guideline is to route no interconnect over matched elements \cite[p.~68]{tuinhout_thesis}. The effect depends on the back end: in a \SI{45}{\nano\meter} process, metal~2 over the gate had a negligible effect on transistor performance \cite[Sec.~V-B]{pang_45nm}. The literature reviewed for this layout holds no measurement of a MIM plate over transistors, so the size of the effect here is unknown. The parasitic extraction does not model stress, so the post-layout simulations of \cref{ch:plb} cannot show it either.
+
+Two cases matter. In the input row, if the edge of $\Cc$ falls at the row centre, each half holds two units of M1 and two of M2, so the covered count is equal. The covered M1 units sit one position closer to the edge than the covered M2 units, which acts like the gradient that the interdigitated order leaves uncancelled. In the bias row, the covered part holds M6, both M7 units and half of M8 (inferred from the \SI{60}{\percent} coverage and the unit order), so M8 sees two environments while M6 sees one. Placing $\Cc$ over M5 and $\Rz$ only, or beside the transistor rows, would remove both cases at the cost of cell area. The mirror sits fully under the plate, so M3 and M4 share one environment.
+
+\section{Bias mirror and pins}
+
+The bias row repeats the one of op-amp A: a dummy, five units of M8, one of M7, M6, one of M7, five of M8 and a second dummy, so M6, M7 and M8 share one centroid along the row. The cell has the same six pins as op-amp A: VDD, VSS, Ib, Vinp, Vinn and Vout.
+
+\section{Design rule check and layout versus schematic}
+
+As for op-amp A, the only results Calibre nmDRC reports are density checks; every other rule passes, and the density results stay open (\cref{ch:concl}). Calibre nmLVS reports that the layout matches the schematic, dummy devices included.
+
+\section{Parasitic extraction}
+
+\Cref{tab:pexB} lists the extracted wiring capacitance of op-amp B, with the same R + C + CC settings as op-amp A. Calibre names the unlabelled nets by number; the table gives the schematic names.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B, extracted wiring capacitance per net (Calibre parasitic extraction, R + C + CC). Columns as in \cref{tab:pexA}. net1 is the node between $\Rz$ and $\Cc$.}
+  \label{tab:pexB}
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    Net & Role & R count & $C$ (\si{\femto\farad}) & $C_C$ (\si{\femto\farad}) & $C + C_C$ (\si{\femto\farad}) \\
+    \midrule
+    V4 & first-stage output (node 4) & 515 & 3.21 & 59.94 & 63.15 \\
+    V3 & mirror node & 378 & 1.06 & 26.41 & 27.47 \\
+    V2 & tail node & 647 & 0.11 & 32.70 & 32.81 \\
+    Vout & output & 1132 & 6.73 & 63.22 & 69.94 \\
+    Vinp & non-inverting input & 113 & 1.65 & 25.06 & 26.70 \\
+    Vinn & inverting input & 114 & 1.66 & 24.54 & 26.19 \\
+    net1 & between $\Rz$ and $\Cc$ & 362 & 14.59 & 8.78 & 23.37 \\
+    Ib & bias line & 383 & 4.27 & 69.20 & 73.47 \\
+    VDD & supply & 2060 & 7.73 & 41.42 & 49.15 \\
+    VSS & ground & 2541 & 11.15 & 58.31 & 69.46 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The inputs carry \SI{26.19}{\femto\farad} and \SI{26.70}{\femto\farad}, \SI{0.51}{\femto\farad} (\SI{1.9}{\percent}) apart. Node 4 carries \SI{63.15}{\femto\farad}, \SI{2.3}{\percent} of $\Cc$. In the open loop without a load, the Miller effect multiplies $\Cc$ by about $1 + A_2 \approx 129$ (\cref{ch:plb}), so this wiring has no visible effect on the dominant pole. The output carries \SI{69.94}{\femto\farad}, \SI{3.5}{\percent} of the \SI{2}{\pico\farad} load. Node 4, V3, Vout and the supplies carry less wiring capacitance than in op-amp A, because the mirror of op-amp B has a ninth of the fingers of op-amp A's and its nets run shorter. The inputs and the bias line carry about the same in both.
+
+\section{Wiring resistance}\label{sec:resB}
+
+\Cref{tab:pexRB} gives the wiring resistance of op-amp B, solved as for op-amp A (\cref{sec:resA}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B, wiring resistance from the extracted netlist (solution of the resistor networks). DC values at the operating point. Shared resistance: voltage at the given terminals per ampere drawn by M5.}
+  \label{tab:pexRB}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Path & Value \\
+    \midrule
+    Vout pin to the M5 drains, DC & \SI{5.8}{\ohm} \\
+    Vout pin to the M5 drains, equal current per finger & \SI{6.94}{\ohm} \\
+    VDD pin to the M5 sources & \SI{1.13}{\ohm} \\
+    VDD shared between the M5 sources and the M3, M4 sources & \SI{1.01}{\ohm} to \SI{1.05}{\ohm} \\
+    VDD pin to the M3, M4 sources, DC drop & \SI{1.65}{\milli\volt} \\
+    VSS: M8 sources below the M6 sources, DC & \SI{0.56}{\milli\volt} \\
+    V3: named node to the M3 drain, DC & \SI{0.06}{\milli\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The \SI{6.94}{\ohm} of output wiring sits in series with an output resistance of about \SI{27}{\kilo\ohm} ($\rds{5} \parallel \rds{8}$, Part~1), so it does not change the open-loop gain; it does limit the largest output current (\cref{sec:outB}). The other internal nets carry under \SI{1}{\milli\volt} of IR drop. The M6 and M7 sources sit within \SI{0.03}{\milli\volt} of each other, so the VSS wiring does not disturb the tail mirror. As in op-amp A, about \SI{1}{\ohm} of VDD carries both the output current and the supply of the mirror.

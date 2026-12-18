@@ -1,0 +1,49 @@
+% Floorplan of op-amp B (drawn from the layout screenshots, not to scale).
+\definecolor{fpPurF}{HTML}{CECBF6}\definecolor{fpPurS}{HTML}{534AB7}
+\definecolor{fpTeaF}{HTML}{9FE1CB}\definecolor{fpTeaS}{HTML}{0F6E56}
+\definecolor{fpCorF}{HTML}{F5C4B3}\definecolor{fpCorS}{HTML}{993C1D}
+\definecolor{fpPinF}{HTML}{F4C0D1}\definecolor{fpPinS}{HTML}{993556}
+\definecolor{fpGraF}{HTML}{D3D1C7}\definecolor{fpGraS}{HTML}{5F5E5A}
+\definecolor{fpAmbF}{HTML}{EF9F27}\definecolor{fpAmbS}{HTML}{BA7517}
+\begin{tikzpicture}[x=0.024cm, y=-0.024cm, font=\footnotesize,
+  uA/.style={fill=fpPurF, draw=fpPurS, line width=0.3pt},
+  uB/.style={fill=fpTeaF, draw=fpTeaS, line width=0.3pt},
+  uC/.style={fill=fpCorF, draw=fpCorS, line width=0.3pt},
+  uM/.style={fill=fpPinF, draw=fpPinS, line width=0.3pt},
+  uD/.style={fill=fpGraF, draw=fpGraS, line width=0.3pt}]
+% cell edge
+\draw[black!60, dashed, line width=0.4pt] (40,22) rectangle (632,372);
+% top row: output device M5 with a dummy at each end (left), mirror M3, M4 interdigitated, two units each (right)
+\filldraw[uD] (55,40) rectangle (67,140);
+\node[font=\scriptsize] at (61,90) {D};
+\filldraw[uM] (69,40) rectangle (286,140);
+\node[font=\small] at (160,90) {M5};
+\filldraw[uD] (288,40) rectangle (300,140);
+\node[font=\scriptsize] at (294,90) {D};
+\foreach \s/\l [count=\i from 0] in {uD/D,uA/3,uB/4,uA/3,uB/4,uD/D}{
+  \filldraw[\s] ({308+\i*22.2},40) rectangle ++(21.6,100);
+  \node[font=\scriptsize] at ({318.8+\i*22.2},90) {\l};
+}
+% input pair: one row, interdigitated, dummies at the ends
+\foreach \s/\l [count=\i from 0] in {uD/D,uA/1,uB/2,uA/1,uB/2,uA/1,uB/2,uA/1,uB/2,uD/D}{
+  \filldraw[\s] ({55+\i*36},150) rectangle ++(35,95);
+  \node[font=\scriptsize] at ({72.5+\i*36},197) {\l};
+}
+% nulling resistor beside the input pair
+\filldraw[fill=fpAmbS!35, draw=fpAmbS, line width=0.4pt] (470,192) rectangle (560,203);
+\node at (515,182) {$R_z$};
+% bias row: dummy, 5 x M8, M7, M6, M7, 5 x M8, dummy
+\foreach \s/\l [count=\i from 0] in {uD/D,uA/8,uA/8,uA/8,uA/8,uA/8,uB/7,uC/6,uB/7,uA/8,uA/8,uA/8,uA/8,uA/8,uD/D}{
+  \filldraw[\s] ({55+\i*36},258) rectangle ++(35,100);
+  \node[font=\scriptsize] at ({72.5+\i*36},308) {\l};
+}
+% compensation capacitor outline (approximate)
+\filldraw[fill=fpAmbF, fill opacity=0.18, draw=fpAmbS, dashed, line width=0.6pt] (240,30) rectangle (622,366);
+\node[anchor=north east, align=right] at (618,34) {$C_c$: \SI{2.745}{\pico\farad} MIM};
+% legend
+\filldraw[uA] (55,388) rectangle ++(12,12); \node[anchor=west] at (71,394) {M1, M3, M8};
+\filldraw[uB] (175,388) rectangle ++(12,12); \node[anchor=west] at (191,394) {M2, M4, M7};
+\filldraw[uC] (295,388) rectangle ++(12,12); \node[anchor=west] at (311,394) {M6};
+\filldraw[uM] (355,388) rectangle ++(12,12); \node[anchor=west] at (371,394) {M5};
+\filldraw[uD] (415,388) rectangle ++(12,12); \node[anchor=west] at (431,394) {dummies (D)};
+\end{tikzpicture}

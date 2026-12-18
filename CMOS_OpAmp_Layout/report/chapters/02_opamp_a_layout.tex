@@ -1,0 +1,126 @@
+\chapter{Op-amp A: layout and physical verification}\label{ch:laya}
+
+\section{Circuit}
+
+\Cref{fig:schA} shows op-amp A as Part~1 designed it. The NMOS pair M1, M2 drives the PMOS mirror M3, M4, and node 4 drives the gate of the NMOS source follower M5, which M8 biases. M6 takes the bias current $I_B$, and M7 and M8 mirror it into the tail and the output stage. $\Cc$ connects node 4 to ground; in the layout it is the MIM capacitor C0 of \SI{20}{\pico\farad}.
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/schematic_A}
+  \caption{Op-amp A at transistor level, drawn from the Cadence schematic (Part~1). $I_B$ comes from an ideal source in the test benches, and the load $\CL$ is not shown. $\Cc$ is the MIM capacitor C0 of \SI{20}{\pico\farad} in the layout. Every NMOS bulk sits at $\VSS$ and every PMOS bulk at $\VDD$. The dummy devices of the layout (M9 to M12) are not drawn.}
+  \label{fig:schA}
+\end{figure}
+
+\section{Floorplan}
+
+\Cref{fig:layA} shows the layout and \cref{fig:floorA} its floorplan. The PMOS mirror forms the top row of the transistor area. The input pair sits on the left of the middle band and the follower M5 on the right, with free space between them where the earlier \SI{100}{\femto\farad} C0 sat. The bias mirror forms the bottom row. Long rows at the top and bottom and square blocks in the middle keep the transistor area compact. For common-centroid arrays, \cite[p.~21]{hastings_matching} recommends a compact, nearly square shape; the two-row input pair comes closer to that than a single row of twelve units would. C0, the \SI{20}{\pico\farad} MIM capacitor, covers the whole cell above the transistors and sets the cell outline.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{A_layout}\caption{With C0}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{A_layout_noC0}\caption{Without C0}\end{subfigure}
+  \caption{Op-amp A layout (Virtuoso). (a) The \SI{20}{\pico\farad} MIM capacitor C0 covers the whole cell. (b) The transistors under it. Top: M3, M4 mirror row. Middle left: M1, M2 input pair in two rows. Middle right: M5 follower. Bottom: bias mirror M6, M7, M8.}
+  \label{fig:layA}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/floorplan_A}
+  \caption{Floorplan of op-amp A, drawn from the layout and not to scale. Numbers give the device of each unit cell, and D marks dummies (M9 in the bias row, M10 in the mirror row, M11 beside M5, M12 in the input pair). Fine dashes: guard rings. Coarse dashes: cell edge.}
+  \label{fig:floorA}
+\end{figure}
+
+\section{Unit cells and shared diffusion}
+
+The input pair and the bias mirror use unit cells of two fingers, with the source on both outer edges and the drain in the middle. Neighbouring cells overlap and share their source diffusion, for example M12.1 and M1.1 in the upper pair row and M2.3 and M1.2 in the lower one (layout coordinates). Stacking transistors that share a node in one diffusion strip reduces the junction capacitance and the area \cite[p.~21, 52]{palermo_layout}, \cite[p.~11, 25]{maloberti_layout}; the inner drains serve two fingers each, which keeps the capacitance of the high-impedance node 4 low.
+
+\section{Input pair}
+
+M1 and M2 each consist of four units of two fingers. They sit in two rows, A B B A over B A A B, with a dummy at each of the four row ends (M12). The centroids of A and B coincide in both directions, which cancels linear process gradients \cite[p.~13, 21]{hastings_matching}, \cite[p.~17--19]{maloberti_layout}. The dummies give the end units the same surroundings as the inner ones \cite[p.~20]{maloberti_layout}; their gates are tied to VSS, as \cite[p.~14]{berkeley_layout} recommends for dummies drawn as real transistors. Each row has its own p+ guard ring to VSS.
+
+Each row joins the drains of its two M1 units with a metal-2 line, and a vertical metal-3 line collects both rows and carries V3 up to the mirror. The drains of M2 connect to node 4.
+
+\section{Current mirror}
+
+M3 and M4 share one row inside one n-well surrounded by a guard ring: a dummy (M10), then M3 and M4 alternating for eighteen units each, then a second dummy. Each unit has two fingers. The alternation spreads both devices along the whole row, but it leaves the centroid of M3 one unit to the left of that of M4 (average positions 18 and 19 of 36). Mirroring the order in the second half of the row (M3 M4 \dots{} M3 M4, M4 M3 \dots{} M4 M3) would place both centroids at the row centre, the condition that cancels a linear gradient \cite[p.~13, 21]{hastings_matching}.
+
+\section{Follower, capacitor and bias mirror}
+
+M5 forms its own block beside the pair, with a dummy (M11) at each row end and its own guard ring. C0 is a \SI{20}{\pico\farad} MIM capacitor over the whole cell, with its PLUS terminal on node 4 and its MINUS terminal on VSS (pin labels in the layout). The earlier \SI{100}{\femto\farad} version sat between the pair and M5.
+
+The bias mirror forms one row along the bottom edge inside a p+ guard ring: a dummy (M9), five units of M8, one of M7, M6, one of M7, five of M8 and a second dummy. M6 sits at the centre, and M7 and M8 split into equal halves around it, so all three share one centroid along the row.
+
+The cell has six pins on metal 1: VDD, VSS, Ib, Vinp, Vinn and Vout.
+
+\section{Design rule check}
+
+The only results Calibre nmDRC reports for the final layout are density checks; every other rule passes. The density results stay open (\cref{ch:concl}).
+
+\section{Layout versus schematic}
+
+Calibre nmLVS reports that the layout matches the schematic. The comparison covers 9 nets, 13 devices and 6 ports on both sides (Calibre LVS report). The schematic used for LVS includes all dummy devices (M9 to M12), so LVS checks the dummies like the rest of the circuit.
+
+The first run found 10 discrepancies. Five runs fixed them one cause at a time:
+
+\begin{enumerate}
+  \item The drain of the tail source M7 did not reach the sources of the input pair (net V2). Adding the connection fixed it.
+  \item The MINUS terminal of C0 and the gate and outer diffusion of the follower dummies M11 floated. Connecting them to VSS fixed both.
+  \item VDD was split in two pieces; connecting the separate piece to VDD joined them.
+  \item The drains of M1 did not reach V3. LVS showed this as M1 at half its width plus one extra transistor: each pair row joined its own two M1 units, but neither row reached V3. The via where each row's metal-2 line meets the vertical metal-3 line did not join the two layers. Fixing the lower via, then the upper one, merged the two halves into one full-width device on V3.
+\end{enumerate}
+
+That layout used a \SI{100}{\femto\farad} C0. Part~1 reports op-amp A with $\Cc = \SI{20}{\pico\farad}$, so the author redrew C0 at \SI{20}{\pico\farad} to make the post-layout results comparable. The first LVS run after the change found three discrepancies with one cause: one two-finger unit of M3 had a terminal on a net of its own. LVS could not merge that unit with the rest of M3, so it listed M3 one unit short, plus one extra PMOS of one unit and one extra net. Connecting the terminal cleared all three.
+
+\section{Parasitic extraction}
+
+The extraction includes wire resistance, capacitance to ground and coupling capacitance between nets (R + C + CC). \Cref{tab:pexA} lists the wiring capacitance of each net. These values cover the interconnect only; the intrinsic capacitances of the transistors stay in the device models.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A, extracted wiring capacitance per net (Calibre parasitic extraction, R + C + CC). $C$: to ground; $C_C$: coupling to other nets. R count is the number of resistor segments, not a resistance.}
+  \label{tab:pexA}
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    Net & Role & R count & $C$ (\si{\femto\farad}) & $C_C$ (\si{\femto\farad}) & $C + C_C$ (\si{\femto\farad}) \\
+    \midrule
+    V4 & first-stage output (node 4) & 4339 & 89.11 & 210.37 & 299.48 \\
+    V3 & mirror node & 2438 & 4.50 & 209.84 & 214.34 \\
+    V2 & tail node & 804 & 1.02 & 41.96 & 42.98 \\
+    Vout & output & 2243 & 0.24 & 101.70 & 101.95 \\
+    Vinp & non-inverting input & 131 & 1.41 & 22.54 & 23.95 \\
+    Vinn & inverting input & 130 & 1.43 & 23.26 & 24.68 \\
+    Ib & bias line & 383 & 4.25 & 68.61 & 72.86 \\
+    VDD & supply & 6171 & 8.63 & 207.74 & 216.37 \\
+    VSS & ground & 3596 & 37.07 & 103.27 & 140.34 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The two inputs carry close wiring loads, \SI{23.95}{\femto\farad} and \SI{24.68}{\femto\farad}, a result of the symmetric gate routing. Node 4 carries the largest load, \SI{299.48}{\femto\farad}, and the mirror node V3 follows with \SI{214.34}{\femto\farad}; both run along the long mirror row. In the earlier version with a \SI{100}{\femto\farad} C0, node 4 had \SI{190.30}{\femto\farad} with \SI{3.31}{\femto\farad} to ground. The larger capacitor and its connection add \SI{109.18}{\femto\farad} to node 4, \SI{85.80}{\femto\farad} of it to ground, and \SI{39.43}{\femto\farad} to the VSS net. On node 4 the whole wiring load equals \SI{1.5}{\percent} of the \SI{20}{\pico\farad} capacitor.
+
+\section{Wiring resistance}\label{sec:resA}
+
+The extracted netlist holds a resistor network for every net. A script solved each network with its pin grounded and the finger currents of the operating point injected at the device terminals (equal current per finger). \Cref{tab:pexRA} gives the results that \cref{ch:pla} uses. They cover the wiring only, not the devices.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A, wiring resistance from the extracted netlist (solution of the resistor networks). DC values at the operating point. Shared resistance: voltage at the given terminals per ampere drawn by M5.}
+  \label{tab:pexRA}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Path & Value \\
+    \midrule
+    Vout pin to the M5 sources, DC & \SI{12.0}{\ohm} \\
+    Vout pin to the M5 sources, equal current per finger & \SI{17.75}{\ohm} \\
+    VDD shared between the M5 drains and the M3, M4 sources & \SI{1.01}{\ohm} to \SI{1.04}{\ohm} \\
+    VDD pin to the M3, M4 sources, DC drop & \SI{1.5}{\milli\volt} \\
+    VSS: M8 sources below the M6 sources, DC & \SI{0.58}{\milli\volt} \\
+    V3: named node to the M3 drain, DC & \SI{2.25}{\milli\volt} (\SI{22.9}{\ohm}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The output wiring is the largest term: the 32 fingers of M5 reach the Vout pin through 12 to \SI{18}{\ohm}, which the post-layout results show in the loaded gain, the output current and the offset (\cref{sec:causesA}). The M6 and M7 sources sit within \SI{0.03}{\milli\volt} of each other, so the VSS wiring does not disturb the tail mirror.

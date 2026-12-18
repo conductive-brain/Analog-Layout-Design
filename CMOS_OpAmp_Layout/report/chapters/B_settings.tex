@@ -1,0 +1,19 @@
+\chapter{Verification and extraction settings}\label{app:settings}
+
+\begin{table}[ht]
+  \centering
+  \caption{Physical verification and extraction settings.}
+  \small
+  \begin{tabular}{lp{0.62\textwidth}}
+    \toprule
+    Step & Setting \\
+    \midrule
+    Design rule check & Calibre nmDRC, foundry rule deck \\
+    Layout versus schematic & Calibre nmLVS, schematic netlist including all dummy devices \\
+    Parasitic extraction & Calibre, R + C + CC (resistance, capacitance to ground, coupling capacitance) \\
+    Simulation & Spectre on the extracted view \\
+    Device values, extracted view & Sum over the fingers of each device \\
+    Wiring resistance & Resistor network of each extracted net solved with its pin grounded and the operating-point finger currents injected (Python script) \\
+    \bottomrule
+  \end{tabular}
+\end{table}

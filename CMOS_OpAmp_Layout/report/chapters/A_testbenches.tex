@@ -1,0 +1,25 @@
+\chapter{Test benches}\label{app:tb}
+
+The post-layout simulations reuse the test benches of Part~1 (its Appendix~A). A configuration view switches the op-amp between its schematic and its extracted view, so both runs share one bench. The operating-point and sine tests of op-amp B ran on copies of the op-amp A benches with op-amp B in place. \Cref{tab:tb} lists the tests. All benches use $\VDD = \SI{2.5}{\volt}$, $\VSS = \SI{0}{\volt}$ and a \SI{100}{\micro\ampere} bias current into Ib. Where a test uses the load $\RL = \SI{100}{\ohm}$, it returns to \SI{1.25}{\volt}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Post-layout tests. Each runs once on the schematic view and once on the extracted view.}
+  \label{tab:tb}
+  \small
+  \begin{tabular}{lp{0.36\textwidth}p{0.36\textwidth}}
+    \toprule
+    Test & Configuration and load & Analysis \\
+    \midrule
+    Operating point & Follower, input \SI{1.25}{\volt}, no load & DC operating point \\
+    Open-loop DC & Inverting input swept, non-inverting input at \SI{1.25}{\volt}; $\RL$ or no load & DC sweep \SIrange{1.24}{1.26}{\volt} in \SI{10}{\micro\volt} steps, and \SIrange{0}{2.5}{\volt} \\
+    Open-loop AC & Differential AC drive at the DC operating point; $\CL$, with $\RL$ or without & AC \SI{10}{\hertz} to \SI{1}{\giga\hertz} \\
+    Follower DC & Follower; $\RL$ or no load & DC sweep \SIrange{0}{2.5}{\volt} \\
+    Common mode & Common-mode AC drive; $\CL$, with $\RL$ or without & AC \SI{10}{\hertz} to \SI{1}{\giga\hertz} \\
+    Follower AC & Follower; $\CL$ & AC \SI{10}{\hertz} to \SI{1}{\giga\hertz} \\
+    Step & Follower, pulse \SIrange{1.25}{1.75}{\volt}, period \SI{1}{\micro\second}; $\CL$ & Transient \SIrange{0}{4}{\micro\second}, maximum step \SI{0.1}{\nano\second} \\
+    Output impedance & Follower, \SI{1}{\volt} AC on the output through \SI{1}{\farad}; $\RL$ or no load & AC \SI{10}{\hertz} to \SI{1}{\giga\hertz} \\
+    Sine & Follower, \SI{45}{\milli\volt} sine at \SI{10}{\kilo\hertz} on \SI{1.25}{\volt}; $\CL$ & Transient \SIrange{0}{500}{\micro\second}, maximum step \SI{100}{\nano\second}, amplitudes over the last \SI{100}{\micro\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,31 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Goal and scope}
+
+This is Part~2 of the op-amp report. Part~1 designed an operational amplifier with one input stage and two output stages, op-amp A with an NMOS source follower and op-amp B with a Miller-compensated PMOS common-source stage, and verified both at schematic level. Part~2 covers their layouts, the physical verification, and the comparison of post-layout simulation with the schematic results.
+
+Each op-amp gets two chapters. \Cref{ch:laya} shows the circuit and the layout of op-amp A and its design-rule, layout-versus-schematic and extraction results; \cref{ch:pla} repeats every Part~1 test on its extracted view, comments on each result and traces each difference to its cause in the layout. \Cref{ch:layb,ch:plb} do the same for op-amp B. \Cref{ch:concl} compares the two layouts and lists the next steps.
+
+\section{A first layout}
+
+These are the author's first analog layouts, so they contain mistakes. The chapters point out the ones found so far, such as centroids that do not coincide, wiring shared between the output stage and the mirror, and a capacitor placed over matched devices, together with the changes that would fix them. Comments and suggestions on how to improve the layouts or the design are welcome.
+
+\section{The circuits in brief}
+
+Op-amp A uses an NMOS input pair M1, M2 with a PMOS current-mirror load M3, M4, an NMOS source follower M5 biased by M8, and a bias mirror M6, M7, M8 built from identical unit cells. A metal-insulator-metal (MIM) capacitor C0 of \SI{20}{\pico\farad} connects the high-impedance node 4 to ground; this is the compensation capacitor $\Cc$ that Part~1 uses for op-amp A.
+
+Op-amp B shares the input stage and the bias mirror. Its second stage is a PMOS common-source device M5 with M8 as its current-source load. A nulling resistor $\Rz = \SI{157.3}{\ohm}$ in series with a MIM capacitor $\Cc = \SI{2.745}{\pico\farad}$ connects node 4 to the output. Part~1 gives the hand analysis and the schematic results of both op-amps.
+
+\section{Method of the post-layout comparison}\label{sec:method}
+
+Each test reruns the Part~1 test bench twice: once with the schematic view of the op-amp and once with its extracted view (R + C + CC), switched by a configuration view (\cref{app:tb}). The schematic reruns reproduce the Part~1 results within \SI{0.1}{\deci\bel} in gain and \SI{1}{\percent} in frequency, with the exceptions that each post-layout chapter lists. All values come from Spectre simulation unless marked as hand calculations or plot readings.
+
+The extracted view splits every transistor into its fingers, so device quantities (currents, $g_m$, $g_{ds}$) are sums over the fingers. Each extracted net is a resistor network, and the simulator keeps the schematic net name at one point of it. So the chapters read node voltages at the device terminals, referred to the supply pins. DC slopes are secants over \SI{1}{\milli\volt} of input centred on the operating point of each view, because the two views reach $\Vout = \SI{1.25}{\volt}$ at slightly different inputs.
+
+Some Part~1 values are plot readings: the amplitudes of the sine tests (1 to \SI{6}{\percent} from the reruns), the step overshoots, and the follower ranges, read without an error limit. Part~2 measures them with output expressions and ends the follower range where the error exceeds \SI{10}{\milli\volt}.
+
+The overlay plots are Virtuoso screenshots with both views in one window. The legend names both traces alike, so each caption gives the colour of the schematic and of the post-layout trace.
+
+\section{Tools}
+
+Cadence Virtuoso Layout Suite XL for the layout; Siemens Calibre nmDRC and nmLVS for physical verification; Calibre parasitic extraction with resistance, capacitance to ground and coupling capacitance (R + C + CC); Spectre for simulation.

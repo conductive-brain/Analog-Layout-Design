@@ -1,0 +1,52 @@
+\chapter{Comparison and next steps}\label{ch:concl}
+
+\section{What the layout changed in each op-amp}
+
+\Cref{tab:cmp} sets the main effects of the two layouts side by side. Three effects act in both. The layout-dependent parameters of the extracted devices raise the threshold of the NMOS devices, so $V_2$ falls by 15 to \SI{16}{\milli\volt}. About \SI{1}{\ohm} of VDD wiring (1.01 to \SI{1.04}{\ohm} in op-amp A, 1.01 to \SI{1.05}{\ohm} in op-amp B) carries both the output current and the supply of the mirror, so nodes 3 and 4 follow the output current; that movement stays small next to the signal at node 4. The VSS wiring and the threshold difference between M6 and M8 raise $I_8$ by \SI{1}{\percent}. The output wiring differs: \SI{12.0}{\ohm} for DC and \SI{17.75}{\ohm} for AC in op-amp A, \SI{6.94}{\ohm} to Vout plus \SI{1.13}{\ohm} to VDD in op-amp B.
+
+\begin{table}[ht]
+  \centering
+  \caption{Main effects of the layout, op-amp A against op-amp B (simulation). Difference: post-layout minus schematic. Change: difference over the schematic value; for quantities in decibels, the change of the linear ratio (hand calculation). Node 3 with $\RL$: DC secant for op-amp A, AC for op-amp B.}
+  \label{tab:cmp}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Op-amp A} & \multicolumn{2}{c}{Op-amp B} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Quantity & Difference & Change (\si{\percent}) & Difference & Change (\si{\percent}) \\
+    \midrule
+    $V_2$ & \SI{-16.3}{\milli\volt} & \num{-3.7} & \SI{-14.9}{\milli\volt} & \num{-3.3} \\
+    $V_4$ & \SI{+32}{\milli\volt} & \num{+1.7} & \SI{-9}{\milli\volt} & \num{-0.6} \\
+    Input offset (open loop) & \SI{-734.5}{\micro\volt} & \num{+1353} & \SI{+109}{\micro\volt} & \num{-17.9} \\
+    $I_8$ & \SI{+10}{\micro\ampere} & \num{+1.0} & \SI{+10}{\micro\ampere} & \num{+1.0} \\
+    Gain with $\RL$ & \SI{-1.52}{\deci\bel} & \num{-16.1} & \SI{+0.02}{\deci\bel} & \num{+0.2} \\
+    Unity-gain frequency with $\RL$ & \SI{-685}{\kilo\hertz} & \num{-12.5} & \SI{-0.48}{\mega\hertz} & \num{-3.0} \\
+    Largest sourced current & \SI{-868}{\micro\ampere} & \num{-19.8} & \SI{-436}{\micro\ampere} & \num{-5.8} \\
+    Output impedance at \SI{1}{\kilo\hertz} & \SI{+357.3}{\milli\ohm} & \num{+66.8} & \SI{0}{\milli\ohm} & \num{0} \\
+    Node-3 gain, no load & \SI{+0.9}{\milli\volt\per\volt} & \num{+0.4} & \SI{-356.9}{\milli\volt\per\volt} & \num{-85.9} \\
+    Node-3 gain, with $\RL$ & \SI{+426.1}{\milli\volt\per\volt} & \num{+178.5} & \SI{+243.6}{\milli\volt\per\volt} & \num{+58.6} \\
+    Phase margin, no load & \SI{+0.34}{\degree} & \num{+0.4} & \SI{-0.91}{\degree} & \num{-1.5} \\
+    CMRR, no load & \SI{-5.09}{\deci\bel} & \num{-44.3} & \SI{+0.64}{\deci\bel} & \num{+7.6} \\
+    Slew rate, rising & \SI{-0.414}{\volt\per\micro\second} & \num{-4.6} & \SI{-2.83}{\volt\per\micro\second} & \num{-4.2} \\
+    Slew rate, falling & \SI{-0.166}{\volt\per\micro\second} & \num{-2.2} & \SI{-1.49}{\volt\per\micro\second} & \num{-2.2} \\
+    Follower range, low end & \SI{+36.5}{\milli\volt} & \num{+16.2} & \SI{+74.3}{\milli\volt} & \num{+74.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Op-amp B changes less, for two reasons. Its output wiring sits in series with the drain of a current-source output of about \SI{27}{\kilo\ohm}, while in op-amp A it adds to the \SI{36}{\ohm} output resistance of the follower. And its node 4 hangs on the gate of M5 alone: when the threshold of M5 rises, node 4 and node 3 move together, while in op-amp A node 4 must rise to keep the follower output at \SI{1.25}{\volt}, which unbalances the mirror. Op-amp B loses phase margin instead: the extracted wiring on its output loads the output pole, which sits close enough to the unity-gain frequency to cost \SI{0.91}{\degree}.
+
+\section{Status}
+
+Both layouts are complete. They match their schematics in LVS with all dummy devices and have a full R + C + CC extraction. The design-rule check reports only density results, which stay open. The post-layout simulations repeat every Part~1 test on the extracted views; \cref{ch:pla,ch:plb} explain most of the differences and list the ones still open, among them most of the CMRR loss of op-amp A, \SI{16}{\percent} of its output-impedance rise, the slew-rate loss of both op-amps and the rise of the follower's low-end limit. The stress from the capacitor of op-amp B over matched devices lies outside what the extraction models.
+
+These are first layouts, and \cref{sec:fixA,sec:fixB} list the mistakes found so far with the changes that would fix them. Comments and suggestions are welcome.
+
+\section{Next steps}
+
+\begin{itemize}
+  \item Apply the layout changes of \cref{sec:fixA,sec:fixB}: wider output wiring for op-amp A, a separate VDD branch for the mirror in both op-amps, symmetric orders for the matched rows, and the capacitor of op-amp B over M5 and $\Rz$ only. Then repeat the post-layout runs.
+  \item Resolve the density results of the design-rule check.
+  \item Track down the open items, starting with the CMRR loss of op-amp A.
+  \item Cell dimensions and area of both layouts.
+\end{itemize}

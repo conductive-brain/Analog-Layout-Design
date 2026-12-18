@@ -1,0 +1,300 @@
+\chapter{Op-amp B: post-layout simulation}\label{ch:plb}
+
+This chapter repeats the tests of Part~1, Chapter~7, on the extracted view of op-amp B, in the same order and on the same test benches (\cref{sec:method,app:tb}). Each section shows the schematic and post-layout results together and comments on the difference. \Cref{sec:causesB} traces the differences to the layout, and \cref{tab:plB} collects every number.
+
+\section{Differences from Part 1}\label{sec:plb-diff}
+
+The schematic reruns of op-amp B found two differences from Part~1:
+\begin{itemize}
+  \item The Part~1 operating point of op-amp B (for example $V_4 = \SI{1.623}{\volt}$) belongs to an earlier version of M5. The laid-out M5 has a $W/L$ five times that of M4 while it carries about 10.3 times the current, so $V_{SG5}$ exceeds $V_{SG4}$ and $V_4 = \SI{1.499}{\volt}$. The AC, DC and transient results of Part~1 for op-amp B match the laid-out version.
+  \item Part~1's DC slopes of op-amp B, \SI{203.3}{\volt\per\volt} for node 4 and \SI{0.497}{\volt\per\volt} for node 3, differ from the secants around the operating point (\SI{207.5}{\volt\per\volt} and \SI{0.427}{\volt\per\volt}), which agree with Part~1's AC values. Part~1 probably took the slopes at an input of \SI{1.25}{\volt}, about \SI{0.6}{\milli\volt} from the operating point.
+\end{itemize}
+This chapter compares the extracted view with the schematic of the laid-out version.
+
+\section{Expected effect of the wiring}
+
+The wiring adds \SI{63.15}{\femto\farad} to node 4, which the Miller-multiplied $\Cc$ swamps, and \SI{69.94}{\femto\farad} (\SI{3.5}{\percent}) to the \SI{2}{\pico\farad} load (\cref{tab:pexB}). The load capacitance sets the output pole, so the phase margin should fall by a fraction of a degree. The output wiring of \SI{6.94}{\ohm} is small against the output resistance of the second stage, about \SI{27}{\kilo\ohm}, so the gain should hold.
+
+\section{Operating point}\label{sec:plb-op}
+
+In the follower at $V_{in} = \SI{1.25}{\volt}$ without load, every device stays in saturation in both views (simulation). As in op-amp A, the input devices need a larger gate-source voltage after layout: $V_2$ falls from \SI{445.5}{\milli\volt} to \SI{430.6}{\milli\volt}. Node 3 falls from \SI{1.626}{\volt} to \SI{1.619}{\volt} and node 4 from \SI{1.499}{\volt} to \SI{1.490}{\volt}, because $V_{SG3}$ rises from \SI{874.2}{\milli\volt} to \SI{879.5}{\milli\volt} and $V_{SG5}$ from \SI{1.001}{\volt} to \SI{1.009}{\volt}. $I_3$ and $I_4$ change by under \SI{0.11}{\percent}, and $I_8$ rises by \SI{1.0}{\percent} to \SI{1.019}{\milli\ampere}, as in op-amp A.
+
+The systematic offset changes little. On the open-loop bench with $\RL$, the input that brings $\Vout$ to \SI{1.25}{\volt} moves from \SI{-608}{\micro\volt} to \SI{-499}{\micro\volt}, and in the follower the error at \SI{1.25}{\volt} falls from \SI{607.9}{\micro\volt} to \SI{499.1}{\micro\volt}. Nodes 3 and 4 move together, by \SI{-7}{\milli\volt} and \SI{-9}{\milli\volt}, so the mirror balance changes far less than in op-amp A, where node 4 rose by \SI{32}{\milli\volt} against node 3. This work did not trace the \SI{109}{\micro\volt} that remain.
+
+The small-signal values move by under \SI{2}{\percent}, except the tail: $\gm{1}$ rises from \SI{1.147}{\milli\siemens} to \SI{1.161}{\milli\siemens}, $\gm{5}$ stays at \SI{4.744}{\milli\siemens} and \SI{4.737}{\milli\siemens}, and $\gds{5}$ and $\gds{8}$ rise by \SI{2.0}{\percent} each with $I_8$. The tail conductance $\gds{7}$ rises by \SI{8.0}{\percent}, from \SI{17.23}{\micro\siemens} to \SI{18.61}{\micro\siemens}, because the lower $V_2$ shortens $V_{DS7}$.
+
+\section{Small-signal gains}\label{sec:plb-gain}
+
+\Cref{tab:plB-gain} repeats Part~1's comparison of hand and simulated gains for both views. The first stage gains \SI{0.12}{\deci\bel} at node 4 and the second stage loses \SI{0.21}{\deci\bel}, so the open-loop gain moves by \SI{-0.09}{\deci\bel}. The hand values from the operating points predict both changes: $A_1 = \gm{1}/(\gds{2} + \gds{4})$ rises by \SI{0.15}{\deci\bel} and $A_2 = \gm{5}/(\gds{5} + \gds{8})$ falls by \SI{0.19}{\deci\bel}. Node 2 holds. Node 3 does not: without load it swings \SI{58.5}{\milli\volt\per\volt} instead of \SI{415.4}{\milli\volt\per\volt}, and with $\RL$ \SI{659.0}{\milli\volt\per\volt}, because the output current flows in VDD wiring shared with the mirror (\cref{sec:shB}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B, small-signal gains in both views. Simulation: AC at \SI{10}{\hertz} without load unless stated; node voltages at the device terminals. Hand values from the operating point of each view with $\gmb{} = 0$.}
+  \label{tab:plB-gain}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Schematic} & \multicolumn{2}{c}{Post-layout} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Quantity & Hand & Simulation & Hand & Simulation \\
+    \midrule
+    $A_1 = v_4/v_{id}$ & \SI{208.6}{\volt\per\volt} & \SI{46.39}{\deci\bel} & \SI{212.3}{\volt\per\volt} & \SI{46.51}{\deci\bel} \\
+    $|A_2|$ & \SI{128.1}{\volt\per\volt} & \SI{124.7}{\volt\per\volt} & \SI{125.4}{\volt\per\volt} & \SI{121.7}{\volt\per\volt} \\
+    $A_0$, no load & \SI{88.54}{\deci\bel} & \SI{88.31}{\deci\bel} & \SI{88.50}{\deci\bel} & \SI{88.22}{\deci\bel} \\
+    $A_0$, $\RL = \SI{100}{\ohm}$ & & \SI{39.86}{\deci\bel} & & \SI{39.88}{\deci\bel} \\
+    $v_3/v_{id}$, no load & \SI{0.415}{\volt\per\volt} & \SI{415.4}{\milli\volt\per\volt} & \SI{72}{\milli\volt\per\volt} & \SI{58.5}{\milli\volt\per\volt} \\
+    $v_3/v_{id}$, $\RL$ & \SI{0.415}{\volt\per\volt} & \SI{415.4}{\milli\volt\per\volt} & \SI{617}{\milli\volt\per\volt} & \SI{659.0}{\milli\volt\per\volt} \\
+    $v_2/v_{id}$, $\RL$ & & \SI{205.8}{\milli\volt\per\volt} & & \SI{206.2}{\milli\volt\per\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The simulated $|A_2|$ is the open-loop gain over the node-4 gain. The hand $A_0$ is the product $A_1 A_2$; it lands \SI{0.23}{\deci\bel} and \SI{0.28}{\deci\bel} above the simulation, about the gap between the hand and simulated $A_2$. The DC secants with $\RL$ agree with the AC values: \SI{207.5}{\volt\per\volt} and \SI{209.0}{\volt\per\volt} at node 4, \SI{0.4267}{\volt\per\volt} and \SI{0.6727}{\volt\per\volt} at node 3.
+
+\section{Open-loop response}\label{sec:plb-ac}
+
+Without load (\cref{fig:plB-ac}a) the gain curves coincide over the whole range. The low-frequency gain moves from \SI{88.31}{\deci\bel} to \SI{88.22}{\deci\bel}, the dominant pole from \SI{2.442}{\kilo\hertz} to \SI{2.469}{\kilo\hertz}, and the unity-gain frequency from \SI{58.09}{\mega\hertz} to \SI{57.19}{\mega\hertz}. The phase margin falls by \SI{0.91}{\degree}, from \SI{59.98}{\degree} to \SI{59.07}{\degree}: the post-layout phase sits slightly lower between about \SI{30}{\mega\hertz} and \SI{200}{\mega\hertz} (plot reading). The node-4 curves (\cref{fig:plB-ac}b) coincide too; they differ by a fraction of a decibel between about \SI{1}{\mega\hertz} and \SI{10}{\mega\hertz} (plot reading). From about \SI{2}{\mega\hertz} to \SI{50}{\mega\hertz} the node-4 gain stays between \SI{-5}{\deci\bel} and \SI{-7}{\deci\bel} in both views (plot reading).
+
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}{\textwidth}\includegraphics[width=\linewidth]{plB_ac_noload}\caption{$\Vout$, no load: gain (left axis) and phase (right axis)}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{\textwidth}\includegraphics[width=\linewidth]{plB_v4_noload}\caption{$V_4$, no load}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_ac_rl}\caption{$\Vout$, $\RL = \SI{100}{\ohm}$: gain and phase}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_v4_rl}\caption{$V_4$, $\RL = \SI{100}{\ohm}$}\end{subfigure}
+  \caption{Op-amp B, open-loop gain (dB) per volt of differential input from \SI{10}{\hertz} to \SI{1}{\giga\hertz}, $\CL = \SI{2}{\pico\farad}$, final compensation. (a) Schematic gain red and phase yellow; post-layout gain blue and phase purple. The marker shows the $-3$\,dB point. (c) Schematic gain red and phase yellow; post-layout gain cyan and phase magenta. (b), (d) The schematic and post-layout curves lie on top of each other.}
+  \label{fig:plB-ac}
+\end{figure}
+
+With $\RL = \SI{100}{\ohm}$ (\cref{fig:plB-ac}c,d) the gain holds, \SI{39.86}{\deci\bel} and \SI{39.88}{\deci\bel}, but the dominant pole and the unity-gain frequency both fall by \SI{3.0}{\percent}: from \SI{164.4}{\kilo\hertz} to \SI{159.4}{\kilo\hertz} and from \SI{16.16}{\mega\hertz} to \SI{15.68}{\mega\hertz}. The phase margin moves from \SI{85.28}{\degree} to \SI{85.13}{\degree}. Op-amp A loses \SI{1.52}{\deci\bel} under the same load; op-amp B does not, because its output resistance of about \SI{27}{\kilo\ohm} dwarfs the \SI{7}{\ohm} of output wiring.
+
+\section{Step response}\label{sec:plb-step}
+
+With a \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz} (\cref{fig:plB-step}), the post-layout output overshoots by \SI{30.68}{\milli\volt} instead of \SI{26.75}{\milli\volt}, \SI{6.1}{\percent} instead of \SI{5.4}{\percent} of the step, and undershoots by \SI{22.51}{\milli\volt} instead of \SI{19.34}{\milli\volt}. The larger overshoot follows the \SI{0.91}{\degree} lower phase margin. For a second-order closed-loop response, Part~1's Eq.~3.14 links the two \cite[p.~240-14]{allen_l240}: \SI{59.98}{\degree} and \SI{59.07}{\degree} give \SI{8.8}{\percent} and \SI{9.6}{\percent} overshoot, a rise of \SI{9}{\percent} (hand calculation), against \SI{5.4}{\percent} and \SI{6.1}{\percent}, a rise of \SI{14.7}{\percent}, simulated. The relation gives the direction but not the size, because this \SI{500}{\milli\volt} step slews. Allen keeps the step small enough to avoid slewing when the small-signal response is wanted \cite[p.~240-13]{allen_l240}. The rising edge slews at \SI{66.96}{\volt\per\micro\second} in the schematic, \SI{6}{\percent} below Part~1's hand value $I_7/\Cc = \SI{71.4}{\volt\per\micro\second}$, and at \SI{64.13}{\volt\per\micro\second} after layout (\SI{-4.2}{\percent}). The falling edge slews at \SI{66.76}{\volt\per\micro\second} and \SI{65.27}{\volt\per\micro\second} (\SI{-2.2}{\percent}). Both views settle to the same levels.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{plB_step}
+  \caption{Op-amp B as a follower, \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz}, from \SI{1.25}{\volt} to \SI{1.75}{\volt}, $\CL = \SI{2}{\pico\farad}$. Schematic red, post-layout blue.}
+  \label{fig:plB-step}
+\end{figure}
+
+\section{Large-signal behaviour in open loop}\label{sec:plb-large}
+
+As a comparator without load (\cref{fig:plB-dc}a), the output swings from \SI{2.448}{\volt} to near \SI{0}{\volt} in the schematic and from \SI{2.440}{\volt} to \SI{0.4}{\milli\volt} after layout; the curves overlap at this scale. With $\RL$ (\cref{fig:plB-dc}b), the largest current M5 sources falls by \SI{5.8}{\percent}, from \SI{7.489}{\milli\ampere} to \SI{7.053}{\milli\ampere}, and the highest loaded output from \SI{1.999}{\volt} to \SI{1.955}{\volt}. The sink limit grows from \SI{1.007}{\milli\ampere} to \SI{1.017}{\milli\ampere}, the \SI{1}{\percent} rise of $I_8$. The output wiring in the M5 path explains the lower top and the lower current (\cref{sec:outB}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_dc_noload}\caption{$\Vout$, no load: schematic red, post-layout yellow}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_iload}\caption{Load current, $\RL = \SI{100}{\ohm}$: schematic red, post-layout green}\end{subfigure}
+  \caption{Op-amp B, open-loop DC sweep of the inverting input from \SI{0}{\volt} to \SI{2.5}{\volt}, $V_{in.p} = \SI{1.25}{\volt}$.}
+  \label{fig:plB-dc}
+\end{figure}
+
+Around the balance point (\cref{fig:plB-fine}) the post-layout curve sits about \SI{0.1}{\milli\volt} to the right: the input that brings $\Vout$ to \SI{1.25}{\volt} moves from \SI{-608}{\micro\volt} to \SI{-499}{\micro\volt}. The curves coincide except near $V_{in.n} = \SI{1.24}{\volt}$, where the post-layout output tops out lower, about \SI{1.82}{\volt} against \SI{1.845}{\volt} (plot reading), the same output-path limit as in \cref{fig:plB-dc}b. Both flatten at \SI{1.15}{\volt}, where the output sinks $I_8$ through $\RL$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{plB_fine_vout}
+  \caption{Op-amp B, open-loop DC sweep of the inverting input from \SI{1.24}{\volt} to \SI{1.26}{\volt} with $\RL = \SI{100}{\ohm}$ to \SI{1.25}{\volt}, $V_{in.p} = \SI{1.25}{\volt}$. Schematic red, post-layout yellow.}
+  \label{fig:plB-fine}
+\end{figure}
+
+\section{Follower}\label{sec:plb-follower}
+
+\paragraph{Range.} Without load (\cref{fig:plB-fol}a,b) the follower tracks from \SI{99.5}{\milli\volt} to \SI{2.296}{\volt} in the schematic and from \SI{173.8}{\milli\volt} to \SI{2.294}{\volt} after layout, with the \SI{10}{\milli\volt} error limit. The high end, the input-stage limit of Part~1, does not move. The low end rises by \SI{74.3}{\milli\volt}: the error peaks at about \SI{44}{\milli\volt} near \SI{0.05}{\volt} in the schematic and about \SI{103}{\milli\volt} near \SI{0.1}{\volt} after layout (plot readings), so the post-layout output starts to follow later. Between the ends the error stays near the offset, \SI{607.9}{\micro\volt} and \SI{499.1}{\micro\volt} at \SI{1.25}{\volt}.
+
+With $\RL$ returned to \SI{1.25}{\volt} (\cref{fig:plB-fol}c,d) the range is \SI{1.139}{\volt} to \SI{1.664}{\volt} in the schematic and \SI{1.138}{\volt} to \SI{1.662}{\volt} after layout. The low end is the sink limit $\SI{1.25}{\volt} - I_8 \RL$, which the \SI{1}{\percent} higher $I_8$ lowers by \SI{1}{\milli\volt}. Above the range the post-layout output saturates a few millivolts lower (plot reading), the output-path limit of \cref{sec:plb-large}. The error at \SI{1.25}{\volt} reads \SI{601.9}{\micro\volt} and \SI{494.1}{\micro\volt}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_fol_dc}\caption{$\Vout$, no load: schematic yellow, post-layout red}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_fol_err}\caption{$V_{in} - \Vout$ (\si{\milli\volt}), no load: schematic green, post-layout yellow}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_fol_dc_rl}\caption{$\Vout$, $\RL$: schematic green, post-layout red}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_fol_err_rl}\caption{$V_{in} - \Vout$ (\si{\volt}), $\RL$: schematic cyan, post-layout yellow}\end{subfigure}
+  \caption{Op-amp B as a follower, input swept from \SI{0}{\volt} to \SI{2.5}{\volt}, final compensation. (c), (d) with $\RL = \SI{100}{\ohm}$ to \SI{1.25}{\volt}.}
+  \label{fig:plB-fol}
+\end{figure}
+
+\paragraph{Small sine.} The sine run used output expressions only, with no overlay plot. With \SI{45}{\milli\volt} at \SI{10}{\kilo\hertz}, the output amplitude is \SI{44.99}{\milli\volt} in both views. At \SI{10}{\kilo\hertz} the loop gain is $\num{26050}/\sqrt{1 + (10/2.442)^2} = \num{6170}$, which gives $\SI{45}{\milli\volt} \times 6170/6171 = \SI{44.99}{\milli\volt}$ (hand calculation). Node 4 swings \SI{351.6}{\micro\volt} in the schematic and \SI{361.9}{\micro\volt} after layout (\SI{+2.9}{\percent}). The ratio $\Vout/V_4$ falls from \SI{128.0}{\volt\per\volt} to \SI{124.3}{\volt\per\volt}, \SI{-0.25}{\deci\bel}: the second-stage loss of \cref{sec:plb-gain} at \SI{10}{\kilo\hertz}.
+
+\paragraph{Bandwidth.} The closed-loop gain (\cref{fig:plB-bw}) falls through \SI{-3}{\deci\bel} at \SI{96.49}{\mega\hertz} in the schematic and \SI{94.95}{\mega\hertz} after layout (\SI{-1.6}{\percent}). Before it falls it peaks at \SI{41.6}{\mega\hertz} in both views, by \SI{0.268}{\deci\bel} and \SI{0.387}{\deci\bel}; the larger peak is the frequency-domain view of the larger overshoot. Both curves dip to about \SI{-22.5}{\deci\bel} near \SI{300}{\mega\hertz} and rise again, within \SI{1}{\deci\bel} of each other (plot reading).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{plB_bw}
+  \caption{Op-amp B as a follower, closed-loop gain (dB) from \SI{10}{\hertz} to \SI{1}{\giga\hertz}, $\CL = \SI{2}{\pico\farad}$. Schematic red, post-layout yellow.}
+  \label{fig:plB-bw}
+\end{figure}
+
+\paragraph{Output impedance.} At \SI{1}{\kilo\hertz} the closed-loop output impedance stays at \SI{1.008}{\ohm} in both views (\cref{fig:plB-zout}a), and with $\RL$ in parallel it reads \SI{1.002}{\ohm} and \SI{1.000}{\ohm}. The loop gain of about \num{24000} at \SI{1}{\kilo\hertz} divides the output wiring to a few hundred microohms (\cref{sec:outB}). Above \SI{1}{\mega\hertz} the impedance rises to a peak of about \SI{357}{\ohm} near \SI{120}{\mega\hertz} and falls to about \SI{130}{\ohm} at \SI{1}{\giga\hertz}; the two curves overlap at this scale (plot readings). With $\RL$ (\cref{fig:plB-zout}b) the peak drops to about \SI{78}{\ohm}, the no-load peak in parallel with \SI{100}{\ohm} ($\SI{357}{\ohm} \parallel \SI{100}{\ohm} = \SI{78.1}{\ohm}$, hand calculation); the post-layout peak sits slightly higher.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_zout}\caption{No load: schematic red, post-layout blue}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_zout_rl}\caption{$\RL = \SI{100}{\ohm}$ in parallel: schematic red, post-layout yellow}\end{subfigure}
+  \caption{Op-amp B as a follower, output impedance (\si{\ohm}) from \SI{10}{\hertz} to \SI{1}{\giga\hertz}, \SI{1}{\volt} AC forced on the output through \SI{1}{\farad}, no load capacitor.}
+  \label{fig:plB-zout}
+\end{figure}
+
+\section{Common-mode rejection}\label{sec:plb-cm}
+
+Without load (\cref{fig:plB-cm}a) the common-mode gain at \SI{10}{\hertz} falls from \SI{+16.23}{\deci\bel} to \SI{+15.50}{\deci\bel}, and the CMRR rises from \SI{72.08}{\deci\bel} to \SI{72.72}{\deci\bel}. The common-mode pole sits at \SI{2.442}{\kilo\hertz} and \SI{2.47}{\kilo\hertz}, with the differential pole. With $\RL$ (\cref{fig:plB-cm}b) the common-mode gain moves from \SI{-32.59}{\deci\bel} to \SI{-32.76}{\deci\bel} and the CMRR from \SI{72.45}{\deci\bel} to \SI{72.64}{\deci\bel}; the pole falls by \SI{3.0}{\percent}, from \SI{164.3}{\kilo\hertz} to \SI{159.3}{\kilo\hertz}, the same shift as the differential pole with $\RL$. In both cases the curves dip near \SI{7}{\mega\hertz} to \SI{10}{\mega\hertz} and rise above it, where the post-layout gain sits several decibels higher, about \SI{-42}{\deci\bel} against \SI{-48}{\deci\bel} near \SI{50}{\mega\hertz} without load (plot readings): coupling through the wiring, far above the common-mode pole.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_cm}\caption{No load: schematic red, post-layout yellow}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{plB_cm_rl}\caption{$\RL = \SI{100}{\ohm}$: schematic red, post-layout green}\end{subfigure}
+  \caption{Op-amp B, open-loop common-mode gain (dB), $\CL = \SI{2}{\pico\farad}$, final compensation.}
+  \label{fig:plB-cm}
+\end{figure}
+
+\section{How the layout changes the circuit}\label{sec:causesB}
+
+\subsection{Threshold voltage of the extracted devices}
+
+As in op-amp A (\cref{sec:vthA}), $V_2$ falls, here by \SI{14.9}{\milli\volt}, because the M1 threshold rises by about that amount in the extracted view (simulation; values withheld under the NDA). The PMOS devices shift less. $V_3$ falls by \SI{7}{\milli\volt}: $V_{SG3}$ rises by \SI{5.3}{\milli\volt} at the same current, and the VDD wiring puts the M3 sources \SI{1.65}{\milli\volt} below the pin. $V_4$ falls by \SI{9}{\milli\volt}: $V_{SG5}$ rises by \SI{8}{\milli\volt}, and the M5 sources sit \SI{1.3}{\milli\volt} below the pin. The threshold rise and the \SI{1}{\percent} higher $I_8$ account for \SI{5.6}{\milli\volt} of the $V_{SG5}$ rise (hand calculation from simulated values withheld under the NDA); \SI{2.4}{\milli\volt} stays open.
+
+The low end of the follower range rises by \SI{74.3}{\milli\volt}. As in op-amp A (\cref{sec:vthA}), the range ends far below the input-range limit of Part~1's Eq.~3.9, at \SI{0.10}{\volt} in the schematic against a $V_{GS1}$ of \SI{0.80}{\volt} at the operating point. There M7 has left saturation, the sources used here do not give the error, and this work did not find the cause of the shift.
+
+\subsection{Output path}\label{sec:outB}
+
+The output device M5 reaches the Vout pin through \SI{6.94}{\ohm} and VDD through \SI{1.13}{\ohm} of wiring (\cref{tab:pexRB}). At full drive M5 acts close to a resistor, so $I_{max} = \SI{1.25}{\volt} / (\RL + R_{path})$: \SI{166.9}{\ohm} in the schematic and \SI{177.2}{\ohm} after layout, \SI{10.3}{\ohm} more, of which the wiring accounts for \SI{8.1}{\ohm} (hand calculation). Without load the same \SI{8.1}{\ohm} at $I_8 = \SI{1.017}{\milli\ampere}$ gives \SI{8.2}{\milli\volt}, against the \SI{8}{\milli\volt} lower top of the swing. Inside the follower loop the output wiring divides by a loop gain of about \num{24000} at \SI{1}{\kilo\hertz} ($\num{26030} / \sqrt{1 + (\SI{1}{\kilo\hertz} / \SI{2.442}{\kilo\hertz})^2}$, hand calculation), so the output impedance at \SI{1}{\kilo\hertz} does not change.
+
+\subsection{Supply wiring shared with the mirror}\label{sec:shB}
+
+\Cref{eq:v3sch,eq:v3pl} of \cref{sec:shA} apply here too. In the schematic, $\SI{2.66}{\micro\siemens} \times \SI{209}{\volt\per\volt} / (2 \times \SI{670.2}{\micro\siemens}) = \SI{0.415}{\volt\per\volt}$, the simulated value (hand calculation, schematic operating point). In op-amp B the two terms of \cref{eq:v3pl} subtract, because the common-source output inverts. With $\RL$, $i_o = \Vout/\RL = \SI{0.988}{\ampere}$ per volt of input. Without load, $i_o$ is the current into $\gds{8}$ and the bench's \SI{1}{\mega\ohm} DC feedback resistor: $\SI{17.05}{\micro\siemens} \times \SI{25763}{\volt\per\volt} + \SI{25763}{\volt\per\volt} / \SI{1}{\mega\ohm} = \SI{0.465}{\ampere\per\volt}$. Times $R_{sh} = \SI{1.045}{\ohm}$, these give source movements of \SI{1.032}{\volt\per\volt} and \SI{0.486}{\volt\per\volt}, against \SI{1.031}{\volt\per\volt} and \SI{0.486}{\volt\per\volt} simulated at the M3 source. \Cref{tab:v3B} compares the resulting node-3 gains.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B, node-3 gain per volt of differential input (simulation, except the last column), AC at \SI{10}{\hertz}. The schematic value does not depend on the load, because $|v_4|$ is the same with and without $\RL$.}
+  \label{tab:v3B}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Case & Schematic & Post-layout & \Cref{eq:v3pl} (hand) \\
+    \midrule
+    No load & \SI{415.4}{\milli\volt\per\volt} & \SI{58.5}{\milli\volt\per\volt} & \SI{72}{\milli\volt\per\volt} \\
+    With $\RL$ & \SI{415.4}{\milli\volt\per\volt} & \SI{659.0}{\milli\volt\per\volt} & \SI{617}{\milli\volt\per\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{eq:v3pl} lands within \SI{42}{\milli\volt\per\volt} of both simulated values. Node 4 follows the movement of the mirror sources one to one (\cref{sec:shA}, \cite[p.~180-3]{allen_l180}). That movement, \SI{0.49}{\volt} per volt of input without load and \SI{1.03}{\volt} with $\RL$, is 0.2 to \SI{0.5}{\percent} of the \SI{209}{\volt\per\volt} node-4 gain, so the gains barely change: the open-loop gain moves by \SI{-0.09}{\deci\bel} and the node-4 gain by \SI{+0.12}{\deci\bel}, and the operating point explains both (\cref{sec:biasB}). The shared wiring still forms a path from the output current back into the first stage, which a separate VDD branch for M3 and M4 would remove.
+
+\subsection{Bias current and second-stage gain}\label{sec:biasB}
+
+$I_8$ rises by \SI{1.0}{\percent}, as in op-amp A. The VSS wiring puts the M8 sources \SI{0.56}{\milli\volt} below the M6 sources (\cref{tab:pexRB}), so $V_{GS8}$ exceeds $V_{GS6}$ by that amount: $\gm{8}/I_8 \times \SI{0.56}{\milli\volt} = \SI{6.30}{\per\volt} \times \SI{0.56}{\milli\volt} = \SI{+0.35}{\percent}$ (hand calculation). The threshold difference between the M6 and M8 fingers grows after layout, worth another \SI{+0.19}{\percent} (hand calculation from simulated values withheld under the NDA). The remaining \SI{0.45}{\percent} stays open.
+
+The higher $I_8$ raises $\gds{5}$ and $\gds{8}$ by \SI{2.0}{\percent} each, and the second-stage gain $A_2 = \gm{5}/(\gds{5} + \gds{8})$ falls from $\SI{4.744}{\milli\siemens} / \SI{37.03}{\micro\siemens} = \SI{128.1}{\volt\per\volt}$ to $\SI{4.737}{\milli\siemens} / \SI{37.78}{\micro\siemens} = \SI{125.4}{\volt\per\volt}$, \SI{-0.19}{\deci\bel} (hand calculation, operating-point values). The AC gains give \SI{-0.21}{\deci\bel} and the sine test \SI{-0.25}{\deci\bel}. The first-stage gain $A_1 = \gm{1}/(\gds{2} + \gds{4})$ rises from $\SI{1.147}{\milli\siemens} / \SI{5.498}{\micro\siemens} = \SI{208.6}{\volt\per\volt}$ to $\SI{1.161}{\milli\siemens} / \SI{5.468}{\micro\siemens} = \SI{212.3}{\volt\per\volt}$ (\SI{+0.15}{\deci\bel}), against \SI{+0.12}{\deci\bel} simulated at node 4.
+
+\subsection{Node capacitance and phase margin}
+
+Without load, the product of gain and $-3$\,dB frequency stays at \SI{63.6}{\mega\hertz} in both views ($\num{26032} \times \SI{2.442}{\kilo\hertz}$ and $\num{25763} \times \SI{2.469}{\kilo\hertz}$, within \SI{0.1}{\percent}), so $\gm{1}/\Cc$ does not change. If the \SI{30}{\degree} of non-dominant phase lag at the unity-gain frequency comes from one output pole set by $\CL$, the extra \SI{69.94}{\femto\farad} lowers that pole by a factor of 1.035 and adds $\arctan(0.577 \times 1.035) - \SI{30}{\degree} = \SI{0.86}{\degree}$ of lag, against the \SI{0.91}{\degree} lower phase margin (hand estimate). With $\RL$ the second-stage gain drops to \SI{0.471}{\volt\per\volt}, the Miller term $\Cc(1 + A_2)$ shrinks to \SI{4.04}{\pico\farad}, and the wiring on node 4 now counts: \SI{63.15}{\femto\farad} is \SI{1.6}{\percent} of it, against the \SI{3.0}{\percent} lower pole (hand calculation). The rest stays open.
+
+\subsection{Slew rate and common-mode rejection}
+
+The rising edge loses \SI{4.2}{\percent} of slew rate and the falling edge \SI{2.2}{\percent}, close to op-amp A's losses. The slew rate of the two-stage op-amp is $I_7/\Cc$ \cite[p.~160-3]{allen_l160}. The tail current changes by under \SI{0.1}{\percent}, and $\Cc$ keeps its drawn value in both views. The extraction adds \SI{63.15}{\femto\farad} of wiring on node 4 (\cref{tab:pexB}); even if all of it sat in parallel with $\Cc$, it would explain at most $\SI{63.15}{\femto\farad} / \SI{2.745}{\pico\farad} = \SI{2.3}{\percent}$ (hand calculation). The cause of the loss is unknown.
+
+The CMRR rises by \SI{0.6}{\deci\bel}, against a loss of \SI{5.1}{\deci\bel} in op-amp A. $\gds{7}$ rises by \SI{8.0}{\percent} here too, which alone would lower the CMRR by about \SI{0.7}{\deci\bel} (hand calculation); the other changes outweigh it, and this work did not separate them.
+
+\section{Summary}\label{sec:plb-summary}
+
+\begin{table}[p]
+  \centering
+  \caption{Op-amp B, schematic against post-layout (extracted view), same bench for both (simulation). Difference: post-layout minus schematic. Change: difference over the schematic value; for quantities in decibels, the change of the linear ratio, $10^{\Delta/20} - 1$ (hand calculation). $\RL = \SI{100}{\ohm}$ to \SI{1.25}{\volt}; $\CL = \SI{2}{\pico\farad}$ unless stated. Follower range: inputs where the error stays under \SI{10}{\milli\volt}. Step: \SIrange{1.25}{1.75}{\volt}. Sine test: \SI{45}{\milli\volt} at \SI{10}{\kilo\hertz}. CMRR: open-loop gain minus common-mode gain. n/a: the schematic value is zero.}
+  \label{tab:plB}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.33\textwidth}rrrr}
+    \toprule
+    Quantity & Schematic & Post-layout & Difference & Change (\si{\percent}) \\
+    \midrule
+    \multicolumn{5}{l}{\itshape Operating point, $\Vout = \SI{1.25}{\volt}$, no load} \\
+    $V_2$ & \SI{445.5}{\milli\volt} & \SI{430.6}{\milli\volt} & \SI{-14.9}{\milli\volt} & \num{-3.3} \\
+    $V_3$ & \SI{1.626}{\volt} & \SI{1.619}{\volt} & \SI{-7}{\milli\volt} & \num{-0.4} \\
+    $V_4$ & \SI{1.499}{\volt} & \SI{1.490}{\volt} & \SI{-9}{\milli\volt} & \num{-0.6} \\
+    $I_8$ & \SI{1.009}{\milli\ampere} & \SI{1.019}{\milli\ampere} & \SI{+10}{\micro\ampere} & \num{+1.0} \\
+    Input offset (open loop) & \SI{-608}{\micro\volt} & \SI{-499}{\micro\volt} & \SI{+109}{\micro\volt} & \num{-17.9} \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Open loop, no load (AC)} \\
+    Gain at \SI{10}{\hertz} & \SI{88.31}{\deci\bel} & \SI{88.22}{\deci\bel} & \SI{-0.09}{\deci\bel} & \num{-1.0} \\
+    Node-4 gain at \SI{10}{\hertz} & \SI{46.39}{\deci\bel} & \SI{46.51}{\deci\bel} & \SI{+0.12}{\deci\bel} & \num{+1.4} \\
+    $-3$\,dB frequency & \SI{2.442}{\kilo\hertz} & \SI{2.469}{\kilo\hertz} & \SI{+27}{\hertz} & \num{+1.1} \\
+    Unity-gain frequency & \SI{58.09}{\mega\hertz} & \SI{57.19}{\mega\hertz} & \SI{-0.90}{\mega\hertz} & \num{-1.5} \\
+    Phase margin & \SI{59.98}{\degree} & \SI{59.07}{\degree} & \SI{-0.91}{\degree} & \num{-1.5} \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Open loop, with $\RL$} \\
+    Gain at \SI{10}{\hertz} & \SI{39.86}{\deci\bel} & \SI{39.88}{\deci\bel} & \SI{+0.02}{\deci\bel} & \num{+0.2} \\
+    $-3$\,dB frequency & \SI{164.4}{\kilo\hertz} & \SI{159.4}{\kilo\hertz} & \SI{-5.0}{\kilo\hertz} & \num{-3.0} \\
+    Unity-gain frequency & \SI{16.16}{\mega\hertz} & \SI{15.68}{\mega\hertz} & \SI{-0.48}{\mega\hertz} & \num{-3.0} \\
+    Phase margin & \SI{85.28}{\degree} & \SI{85.13}{\degree} & \SI{-0.15}{\degree} & \num{-0.2} \\
+    Largest sourced current & \SI{7.489}{\milli\ampere} & \SI{7.053}{\milli\ampere} & \SI{-436}{\micro\ampere} & \num{-5.8} \\
+    Largest sunk current & \SI{1.007}{\milli\ampere} & \SI{1.017}{\milli\ampere} & \SI{+10}{\micro\ampere} & \num{+1.0} \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Open loop, no load (DC sweep)} \\
+    Highest $\Vout$ & \SI{2.448}{\volt} & \SI{2.440}{\volt} & \SI{-8}{\milli\volt} & \num{-0.3} \\
+    Lowest $\Vout$ & \SI{0.0}{\milli\volt} & \SI{0.4}{\milli\volt} & \SI{+0.4}{\milli\volt} & n/a \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Follower} \\
+    Error at \SI{1.25}{\volt}, no load & \SI{607.9}{\micro\volt} & \SI{499.1}{\micro\volt} & \SI{-108.8}{\micro\volt} & \num{-17.9} \\
+    Range, low end, no load & \SI{99.5}{\milli\volt} & \SI{173.8}{\milli\volt} & \SI{+74.3}{\milli\volt} & \num{+74.7} \\
+    Range, high end, no load & \SI{2.296}{\volt} & \SI{2.294}{\volt} & \SI{-2}{\milli\volt} & \num{-0.1} \\
+    Range with $\RL$, low end & \SI{1.139}{\volt} & \SI{1.138}{\volt} & \SI{-1}{\milli\volt} & \num{-0.1} \\
+    Range with $\RL$, high end & \SI{1.664}{\volt} & \SI{1.662}{\volt} & \SI{-2}{\milli\volt} & \num{-0.1} \\
+    $-3$\,dB bandwidth & \SI{96.49}{\mega\hertz} & \SI{94.95}{\mega\hertz} & \SI{-1.54}{\mega\hertz} & \num{-1.6} \\
+    Gain peak & \SI{0.268}{\deci\bel} & \SI{0.387}{\deci\bel} & \SI{+0.12}{\deci\bel} & \num{+1.4} \\
+    Step overshoot & \SI{26.75}{\milli\volt} & \SI{30.68}{\milli\volt} & \SI{+3.93}{\milli\volt} & \num{+14.7} \\
+    Step undershoot & \SI{19.34}{\milli\volt} & \SI{22.51}{\milli\volt} & \SI{+3.17}{\milli\volt} & \num{+16.4} \\
+    Slew rate, rising & \SI{66.96}{\volt\per\micro\second} & \SI{64.13}{\volt\per\micro\second} & \SI{-2.83}{\volt\per\micro\second} & \num{-4.2} \\
+    Slew rate, falling (magnitude) & \SI{66.76}{\volt\per\micro\second} & \SI{65.27}{\volt\per\micro\second} & \SI{-1.49}{\volt\per\micro\second} & \num{-2.2} \\
+    Output impedance at \SI{1}{\kilo\hertz} & \SI{1.008}{\ohm} & \SI{1.008}{\ohm} & \SI{0}{\milli\ohm} & \num{0} \\
+    Output impedance at \SI{1}{\kilo\hertz}, $\RL$ in parallel & \SI{1.002}{\ohm} & \SI{1.000}{\ohm} & \SI{-2}{\milli\ohm} & \num{-0.2} \\
+    Output amplitude, sine test & \SI{44.99}{\milli\volt} & \SI{44.99}{\milli\volt} & \SI{0}{\milli\volt} & \num{0} \\
+    Node-4 amplitude, sine test & \SI{351.6}{\micro\volt} & \SI{361.9}{\micro\volt} & \SI{+10.3}{\micro\volt} & \num{+2.9} \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Node 3, per volt of differential input (AC at \SI{10}{\hertz})} \\
+    No load & \SI{415.4}{\milli\volt\per\volt} & \SI{58.5}{\milli\volt\per\volt} & \SI{-356.9}{\milli\volt\per\volt} & \num{-85.9} \\
+    With $\RL$ & \SI{415.4}{\milli\volt\per\volt} & \SI{659.0}{\milli\volt\per\volt} & \SI{+243.6}{\milli\volt\per\volt} & \num{+58.6} \\
+    \addlinespace
+    \multicolumn{5}{l}{\itshape Common mode} \\
+    Common-mode gain at \SI{10}{\hertz}, no load & \SI{+16.23}{\deci\bel} & \SI{+15.50}{\deci\bel} & \SI{-0.73}{\deci\bel} & \num{-8.1} \\
+    CMRR at \SI{10}{\hertz}, no load (hand) & \SI{72.08}{\deci\bel} & \SI{72.72}{\deci\bel} & \SI{+0.64}{\deci\bel} & \num{+7.6} \\
+    Common-mode gain at \SI{10}{\hertz}, $\RL$ & \SI{-32.59}{\deci\bel} & \SI{-32.76}{\deci\bel} & \SI{-0.17}{\deci\bel} & \num{-1.9} \\
+    CMRR at \SI{10}{\hertz}, $\RL$ (hand) & \SI{72.45}{\deci\bel} & \SI{72.64}{\deci\bel} & \SI{+0.19}{\deci\bel} & \num{+2.2} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Op-amp B changes less than op-amp A. Gain, poles and output impedance move by under \SI{2}{\percent} without load, and the phase margin falls by \SI{0.91}{\degree}, which shows as a larger peak in the closed-loop response and a larger overshoot in the step. The largest changes are the \SI{5.8}{\percent} lower sourced current, the \SI{3}{\percent} lower pole with $\RL$ and the higher low end of the follower range.
+
+\section{Open items}
+
+\begin{itemize}
+  \item The \SI{74.3}{\milli\volt} rise of the follower's low-end limit, and the slew-rate loss.
+  \item The \SI{109}{\micro\volt} offset change, \SI{2.4}{\milli\volt} of the $V_{SG5}$ rise, and half of the \SI{3}{\percent} pole shift with $\RL$.
+  \item \SI{0.45}{\percent} of the \SI{1}{\percent} $I_8$ rise.
+  \item The stress from $\Cc$ over matched devices (\cref{ch:layb}), which the extraction does not model.
+  \item The density results of the design-rule check.
+\end{itemize}
+
+\section{Layout changes}\label{sec:fixB}
+
+The causes point to these changes, none of them checked in simulation yet:
+\begin{itemize}
+  \item A separate VDD branch from the pin to M3 and M4, so the output current no longer flows under their sources.
+  \item $\Cc$ over M5 and $\Rz$ only, or beside the transistor rows (\cref{ch:layb}).
+  \item The input row as D 1 2 2 1 2 1 1 2 D, and the M3, M4 block as D M3 M4 M4 M3 D (\cref{ch:layb}).
+  \item More distance between the edge fingers of M1 and the well edge, or dummy fingers at the ends, as for op-amp A.
+  \item Wider metal from M5 to the Vout pin, to recover part of the \SI{5.8}{\percent} of sourced current.
+\end{itemize}
